@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.vercel/
+.env*
+.claude/
+# Raw chat files hold private details. Only the exported Markdown is shared.
+*.jsonl
