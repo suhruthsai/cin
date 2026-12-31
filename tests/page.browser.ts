@@ -50,6 +50,30 @@ test('one number gets a full answer and a FileSure link', async ({ page }) => {
   await expect(page.getByRole('link', { name: /FileSure record/ })).toHaveAttribute('href', 'https://www.filesure.in/search?q=L17110MH1973PLC019786')
 })
 
+test('an unusual number is marked worth checking, and valid is never called proof', async ({ page }) => {
+  await check(page, 'L01631KA2010PTC096843')
+  await expect(summary(page)).toHaveText('1 checked, 1 worth checking')
+  await expect(page.getByText('marked as both listed and private')).toBeVisible()
+  await expect(page.getByText("It doesn't prove that the company exists")).toBeVisible()
+})
+
+test('repeats are pointed out, and Clear starts again', async ({ page }) => {
+  await check(page, 'L17110MH1973PLC019786\nl17110mh1973plc019786')
+  await expect(page.getByText('Same as line 1')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear' }).click()
+  await expect(box(page)).toHaveValue('')
+  await expect(box(page)).toBeFocused()
+  await expect(page.getByRole('row')).toHaveCount(0)
+})
+
+test('the browser itself blocks the page from sending anything', async ({ page }) => {
+  const sent = await page.evaluate(() => fetch('/', { method: 'POST', body: 'a list' }).then(() => true, () => false))
+  expect(sent).toBe(false)
+  // The block is reported as an error, which is the point here. Any other error still fails the test.
+  await expect.poll(() => problems.some(p => p.includes('Content Security Policy'))).toBe(true)
+  problems = problems.filter(p => !p.includes('Content Security Policy'))
+})
+
 test('the fix is applied only when the person asks for it', async ({ page }) => {
   await check(page, 'Reliance: L17110MH1973PLCO19786 (Mumbai)')
   await expect(box(page)).toHaveValue('Reliance: L17110MH1973PLCO19786 (Mumbai)')

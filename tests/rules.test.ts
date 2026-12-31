@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { checkLine, checkList, yearInIndia } from '../src/rules/check'
 import { STATES, TYPES } from '../src/rules/codes'
@@ -47,6 +47,16 @@ describe('what a number means', () => {
     for (const [input] of Object.values(tricky).flat())
       for (const r of checkLine(input, YEAR))
         if (r.suggestion) expect(one(r.suggestion).status).not.toBe('invalid')
+  })
+})
+
+describe('how the code is arranged', () => {
+  it('keeps the rules free of page code and outside packages', () => {
+    const folder = new URL('../src/rules/', import.meta.url)
+    const imports = readdirSync(folder).flatMap(file =>
+      [...readFileSync(new URL(file, folder), 'utf8').matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)].map(m => m[1]!))
+    expect(imports).toContain('./codes')
+    expect(imports.filter(path => !/^\.\/[\w-]+$/.test(path))).toEqual([])
   })
 })
 

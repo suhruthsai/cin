@@ -17,3 +17,10 @@ it('stops pasted text running as a formula in Excel', () => {
 it('keeps quotes and commas inside one cell', () => {
   expect(lines('say "hi", ok')[1]).toContain('"say ""hi"", ok"')
 })
+it('explains unusual numbers, likely fixes and repeats', () => {
+  const [, unusual, broken, repeat] = lines('L01631KA2010PTC096843\nL17110MH1973PLCO19786\nL01631KA2010PTC096843')
+  expect(unusual).toContain('"Valid, worth checking"')
+  expect(unusual).toContain('marked as both listed and private')
+  expect(broken).toContain('Suggested fix: L17110MH1973PLC019786')
+  expect(repeat).toContain('Same as line 1')
+})
