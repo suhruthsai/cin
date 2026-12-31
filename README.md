@@ -1,5 +1,7 @@
 # CIN checker
 
+**Live page:** https://cin-checker-alpha-three.vercel.app
+
 Paste a list of Indian company numbers (CINs) and LLP numbers (LLPINs), one per line. The page tells you what each one means, or exactly what's wrong with it.
 
 A take-home project for FileSure. It isn't an official FileSure page.
@@ -73,6 +75,6 @@ Needs Node 22.12 or newer.
 npm install
 npm run dev            # open the page while working on it
 npm run build          # types, rule tests, then the finished page
-npm run test:browser   # needs Chrome installed
+npm run test:browser   # needs Chrome installed. Set PAGE_URL to test the live page
 npm run export-chat    # saves the AI chats to ai-chats/
 ```

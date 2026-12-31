@@ -27,11 +27,11 @@ test.beforeEach(async ({ page }) => {
   page.on('request', r => requests.push(r.url()))
   await page.goto('/')
 })
-test.afterEach(async ({ page }) => {
+test.afterEach(async ({ page, baseURL }) => {
   await noSidewaysScroll(page)
   expect(problems).toEqual([])
   // Nothing is ever sent anywhere: every request is for the page's own files.
-  expect(requests.filter(url => !url.startsWith('http://localhost:4173/'))).toEqual([])
+  expect(requests.filter(url => new URL(url).origin !== new URL(baseURL!).origin)).toEqual([])
 })
 
 test('a pasted list gets an answer for every line', async ({ page }) => {
