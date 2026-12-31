@@ -119,7 +119,7 @@ The 2000 circular's state list on its own would reject 68 of the 343, because 12
 - **Real CINs:** 343 of 343 accepted. They cover every state code and company type, and years from 1863 to 2026.
 - **Known exception:** five old directory records use the year 9999, such as `U99999MH9999PLC007536`. The prototype rejects them with their own message.
 - **Tricky inputs:** 54 of 54 gave the planned answer, reason and suggested fix.
-- **Speed on this computer:** 50,000 lines in under half a second, and a single line of a million characters in under a quarter of a second.
+- **Speed on this computer:** 50,000 lines took between 0.6 and 1.9 seconds with the final rules, depending on how many had mistakes. An earlier version of this file said under half a second, which was the prototype's time. With the prototype, a single line of a million characters took under a quarter of a second. A test keeps both under 3 seconds of processor time.
 
 The finished rules were compared with the prototype on 117,755 damaged and scrambled numbers. They gave the same verdict every time.
 

@@ -108,3 +108,14 @@ test('it works with the keyboard alone', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByText('has 3 digits and needs 4')).toBeVisible()
 })
+
+test('after a paste, the answer is on the screen', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 600 })
+  // What the browser does for an ordinary short paste, without touching the real clipboard.
+  await box(page).evaluate(el => {
+    const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!
+    setValue.call(el, 'L17110MH1973PLC019786')
+    el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste' }))
+  })
+  await expect(page.getByText('A listed public company in Maharashtra')).toBeInViewport({ ratio: 1 })
+})

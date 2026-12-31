@@ -44,6 +44,7 @@ export function App() {
     if (pasted.length < LARGE_PASTE) return
     event.preventDefault()
     const { selectionStart, selectionEnd, value } = event.currentTarget
+    goToResults.current = true
     change(value.slice(0, selectionStart) + pasted + value.slice(selectionEnd), true)
   }
 
@@ -86,7 +87,11 @@ export function App() {
             spellCheck={false} autoComplete="off" autoCorrect="off" autoCapitalize="characters"
             aria-describedby="private empty" aria-invalid={emptyMessage ? true : undefined}
             onPaste={paste}
-            onChange={e => change(e.target.value, (e.nativeEvent as InputEvent).inputType === 'insertFromPaste')}
+            onChange={e => {
+              const pasted = (e.nativeEvent as InputEvent).inputType === 'insertFromPaste'
+              goToResults.current = pasted
+              change(e.target.value, pasted)
+            }}
           />
           <p id="empty" className="error" role="alert">{emptyMessage}</p>
           <div className="actions">

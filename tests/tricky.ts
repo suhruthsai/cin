@@ -59,6 +59,11 @@ export const tricky: Record<string, Tricky[]> = {
     ['X17110XX1973ABC019786', ['invalid'], ['L (listed) or U (unlisted)', 'XX', 'ABC']],
     ['L17110XX197PLC019786', ['invalid'], ['XX', 'The year has 3 digits']],
   ],
+  'letters swapped in a code': [
+    ['L17110MH1973PCL019786', ['invalid'], "PCL isn't a company type code used in CINs. Did you mean PLC?", RELIANCE],
+    ['L17110HM1973PLC019786', ['invalid'], "HM isn't a state code used in CINs. Did you mean MH?", RELIANCE],
+    ['L17110HM1973PCLO19786', ['invalid'], ['Did you mean MH?', 'Did you mean PLC?', 'Character 16 is the letter O'], RELIANCE],
+  ],
   'impossible years': [
     ['U72200KA1799PTC123456', ['invalid'], '1850'],
     ['U72200KA2027PTC123456', ['invalid'], '2027 is in the future'],
@@ -68,6 +73,9 @@ export const tricky: Record<string, Tricky[]> = {
     ['AAA-123', ['invalid'], 'has 3 digits and needs 4'],
     ['AA-1234', ['invalid'], 'has 2 letters and needs 3'],
     ['AAA-12345', ['invalid'], 'has 5 digits and needs 4'],
+    ['AAAA-123', ['invalid'], ['has 4 letters and needs 3', 'has 3 digits and needs 4']],
+    ['AAA-12E4', ['invalid'], 'Character 7 is the letter E. This part needs a digit.'],
+    ['A7A-1234', ['invalid'], 'Character 2 is the digit 7. This part needs a letter.'],
   ],
   'something else': [
     ['27AAPFU0939F1ZV', ['invalid'], 'GSTIN'],

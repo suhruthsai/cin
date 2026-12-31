@@ -1,6 +1,6 @@
 # CIN checker: the plan
 
-> Version 2.1, 30 December 2026. Drafted by Claude for you to review and change. A first version now runs on this computer. Nothing is online yet. The proof behind the codes and numbers is in [EVIDENCE.md](EVIDENCE.md), along with what version 1 got wrong.
+> Version 2.1, 30 December 2026. Drafted by Claude for you to review and change. The page is now live at https://cin-checker-alpha-three.vercel.app, so this is the plan it was built from, kept as a record. The proof behind the codes and numbers is in [EVIDENCE.md](EVIDENCE.md), along with what version 1 got wrong.
 
 **Deadline:** Saturday 2 January 2027, 11:59 pm India time. **Our target:** send on Friday 1 January and keep Saturday spare.
 

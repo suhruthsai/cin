@@ -242,7 +242,7 @@ function wrongValue(key: (typeof PARTS)[number]['key'], text: string, currentYea
       if (STATES[text]) return undefined
       const mixup = STATE_MIXUPS[text]
       if (mixup) return `${mixup.state} is ${mixup.codes.join(' or ')} in a CIN, not ${text}.`
-      return `${text} isn't a state code used in CINs. Our list was last checked on ${CODES_CHECKED_ON}.`
+      return `${text} isn't a state code used in CINs. ${hintFor(text, STATES)}`
     }
     case 'year': {
       const year = Number(text)
@@ -252,10 +252,24 @@ function wrongValue(key: (typeof PARTS)[number]['key'], text: string, currentYea
       return undefined
     }
     case 'type':
-      return TYPES[text] ? undefined : `${text} isn't a company type code used in CINs. Our list was last checked on ${CODES_CHECKED_ON}.`
+      return TYPES[text] ? undefined : `${text} isn't a company type code used in CINs. ${hintFor(text, TYPES)}`
     case 'registration':
       return text === '000000' ? "The registration number can't be all zeros." : undefined
   }
+}
+
+/** The one known code made by swapping two neighbouring letters, such as PLC for PCL. */
+function unswapped(text: string, known: object): string | undefined {
+  if (Object.hasOwn(known, text)) return undefined
+  const options = [...text].slice(1)
+    .map((ch, i) => text.slice(0, i) + ch + text[i] + text.slice(i + 2))
+    .filter(option => Object.hasOwn(known, option))
+  return options.length === 1 ? options[0] : undefined
+}
+
+function hintFor(text: string, known: object): string {
+  const code = unswapped(text, known)
+  return code ? `Did you mean ${code}?` : `Our list was last checked on ${CODES_CHECKED_ON}.`
 }
 
 function readFacts(parts: string[]): Facts {
@@ -266,11 +280,13 @@ function readFacts(parts: string[]): Facts {
   }
 }
 
-/** Swaps look-alikes and known state mix-ups. Answers only if exactly one swap makes the number valid. */
+/** Tries look-alikes, known state mix-ups and swapped letters. Answers only if exactly one result is valid. */
 function suggestCin(number: string, currentYear: number): string | undefined {
   if (number.length !== 21) return undefined
-  const mixup = STATE_MIXUPS[number.slice(6, 8)]
-  const starts = mixup ? mixup.codes.map(code => number.slice(0, 6) + code + number.slice(8)) : [number]
+  const state = number.slice(6, 8)
+  const type = number.slice(12, 15)
+  const states = STATE_MIXUPS[state]?.codes ?? [unswapped(state, STATES) ?? state]
+  const starts = states.map(code => number.slice(0, 6) + code + number.slice(8, 12) + (unswapped(type, TYPES) ?? type) + number.slice(15))
   const works = starts.flatMap(s => corrections(s, CIN_SHAPE))
     .filter(option => splitEvenly(option).every((text, i) => !wrongValue(PARTS[i]!.key, text, currentYear)))
   return works.length === 1 ? works[0] : undefined
@@ -289,7 +305,10 @@ function brokenLlpin(text: string): Result | undefined {
     ({ kind: 'LLPIN', status: 'invalid', number, problems, notes: [], suggestion })
 
   const misplaced = text.length === 7 && /^[A-Z0-9]+$/.test(text) ? misplacedIn(text, LLPIN_SHAPE) : []
-  if (misplaced.length && misplaced.length <= 2 && misplaced.every(i => lookAlikes(text[i]!).length)) {
+  const mixedUp = misplaced.length > 0 && misplaced.length <= 2 && misplaced.every(i => lookAlikes(text[i]!).length)
+  // "AAAA-123" has a letter too many and a digit too few, which the counts below explain better.
+  const oneWrong = misplaced.length === 1 && !/^[A-Z]+\d+$/.test(text)
+  if (mixedUp || oneWrong) {
     const options = corrections(text, LLPIN_SHAPE)
     return broken(withHyphen(text),
       misplaced.map(i => wrongCharacter(text[i]!, i < 3 ? i : i + 1, LLPIN_SHAPE[i]!)),
