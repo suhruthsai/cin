@@ -51,7 +51,7 @@ The AI wrote both the rules and the tests, starting from a prototype made while 
 
 ## The AI chats
 
-The chat is in [ai-chats](ai-chats). The top of the file says what the export can't include. These are some places to start:
+The chat is in [ai-chats](ai-chats). The top of the file says where the export stops and what it leaves out. These are some places to start:
 
 | Where | What happened |
 |---|---|
