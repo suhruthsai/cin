@@ -169,7 +169,12 @@ PAGE_URL=https://cin-checker-alpha-three.vercel.app npm run test:browser
 
 ## The AI chats
 
-The chat is in [ai-chats](ai-chats). The top of the file says where the export stops and what it leaves out. These are some places to start:
+I used Claude Code for all of this. The chats are in [ai-chats](ai-chats), and the top of each file says what it leaves out:
+
+- **[First chat](ai-chats/2026-12-30-claude-code-7322b5f8.md):** the plan, the research and the build. This file stops at my message 18. The rest of that chat, about GitHub, Vercel and more changes to the page, isn't included.
+- **[Second chat](ai-chats/2026-12-31-claude-code-5b656ef8.md):** the README, more tests, a bug fix, and preparing and sending the project. This is the whole chat, up to when the file was saved.
+
+These are some places to start:
 
 | Where | What happened |
 |---|---|
@@ -178,5 +183,7 @@ The chat is in [ai-chats](ai-chats). The top of the file says where the export s
 | [Message 7](ai-chats/2026-12-30-claude-code-7322b5f8.md#me-7) | The build. The browser tests found that very long pastes froze the page, and that was fixed |
 | [Message 9](ai-chats/2026-12-30-claude-code-7322b5f8.md#me-9) | My 15 hidden numbers were all right |
 | [Message 10](ai-chats/2026-12-30-claude-code-7322b5f8.md#me-10) | I went through the five choices above, trying the first three on the page |
+| [Second chat, message 55](ai-chats/2026-12-31-claude-code-5b656ef8.md#me-55) | I asked for a senior engineer's review. It found that **Use this** could delete another number on the same line |
+| [Second chat, message 56](ai-chats/2026-12-31-claude-code-5b656ef8.md#me-56) | The fix for that, starting with a test that failed |
 
 [PLAN.md](PLAN.md) is the plan this was built from.

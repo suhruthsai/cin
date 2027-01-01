@@ -17,6 +17,9 @@ const ABOUT = `Copied by a script (\`scripts/export-chat.mjs\`) from the chat fi
 // Chats I chose to end early: the start of the chat's id, and the last of my messages to include.
 const LAST_MESSAGE = { '7322b5f8': 18 }
 
+// Private details to hide. The file says so whenever this happens.
+const PRIVATE = /(?<=ouid=)\d+/g // the number of my Google account, inside a pasted link
+
 mkdirSync('ai-chats', { recursive: true })
 
 for (const file of readdirSync(folder).filter(f => f.endsWith('.jsonl'))) {
@@ -37,8 +40,11 @@ for (const file of readdirSync(folder).filter(f => f.endsWith('.jsonl'))) {
     const parts = typeof content === 'string' ? [{ type: 'text', text: content }] : Array.isArray(content) ? content : []
     if (row.type === 'user' && (row.origin?.kind ?? 'human') === 'human') {
       const text = parts.filter(p => p.type === 'text').map(p => p.text).join('\n')
+      if (/^\[Request interrupted by user[^\]]*\]$/.test(text.trim())) { out.push('> I stopped Claude here.'); continue }
       if (text.trim() && count.me === last) { stopped = true; break }
       if (text.trim()) { out.push(`## Me ${++count.me}`, text); started ??= row.timestamp }
+      const pictures = parts.filter(p => p.type === 'image').length
+      if (pictures) out.push(`> Pictures I attached here: ${pictures}. They aren't in this file.`)
     }
     if (row.type === 'assistant') for (const p of parts) {
       if (p.type === 'text' && p.text.trim()) { out.push('## Claude', p.text); count.claude++ }
@@ -47,9 +53,12 @@ for (const file of readdirSync(folder).filter(f => f.endsWith('.jsonl'))) {
   }
   if (!count.me) continue
   const ending = stopped ? [`**This export stops after my message ${last}.** I chose to end it there. The chat continued with putting the project on GitHub and Vercel, a review and more changes to the page. That part isn't included.`] : []
-  if (stopped) out.push('> The export stops here. The chat continued after this.')
+  out.push(stopped ? '> The export stops here. The chat continued after this.' : '> The chat was saved at this point, so anything said later is not in this file.')
   const name = `${started.slice(0, 10)}-claude-code-${file.slice(0, 8)}.md`
-  const text = ['# AI chat with Claude Code', ABOUT, ...ending, ...out].join('\n\n') + '\n'
+  const body = out.join('\n\n')
+  const hidden = body.match(PRIVATE)?.length ?? 0
+  if (hidden) ending.push(`**Private details hidden: ${hidden}.** My Google account's number was inside a link I pasted. It's replaced with [hidden], and nothing else was changed.`)
+  const text = ['# AI chat with Claude Code', ABOUT, ...ending, body.replace(PRIVATE, '[hidden]')].join('\n\n') + '\n'
   writeFileSync(join('ai-chats', name), text)
   console.log(`${name}: ${count.me} messages from me, ${count.claude} from Claude`)
   const emails = [...new Set(text.match(/[\w.+-]+@[\w-]+\.[a-z]{2,}/gi) ?? [])].filter(e => !/noreply@/.test(e))
