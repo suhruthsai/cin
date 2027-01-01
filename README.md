@@ -85,7 +85,7 @@ Here is `L17110MH1973PLCO19786` going through each step:
 
 ## How it was tested
 
-There are 92 rule and CSV tests, and 13 browser tests that each run at three screen sizes.
+There are 98 rule and CSV tests, and 14 browser tests that each run at three screen sizes.
 
 | Layer | What it proves | Where |
 |---|---|---|

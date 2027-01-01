@@ -71,6 +71,8 @@ const FIND_CIN = new RegExp(
 const FIND_LLPIN = /(?<![A-Z0-9-])[A-Z]{3}-?\d{4}(?![A-Z0-9-])/g
 const LABEL = /^[^A-Z0-9]*(?:CIN|LLPIN|GSTIN|GST|PAN|DIN|FCRN)\b[\s:#.-]*(?:(?:NO|NUMBER)\b[\s:#.-]*)?/
 const SEPARATORS = /[\s\-./,'"*_;:()]/g
+/** Anything that can sit between two characters of one number: separators, other dashes and invisible characters. */
+const ANY_GAP = String.raw`[\s\-./,'"*_;:()\u2010-\u2015\u2212\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]*`
 const SIX_GROUPS = /^([A-Z]+)(\d+)([A-Z]+)(\d+)([A-Z]+)(\d+)$/
 const NEARLY_A_CIN = /^[A-Z]\d{4,6}[A-Z]{1,4}\d{3,5}[A-Z]{2,4}\d{5,7}$/
 
@@ -120,15 +122,29 @@ export function checkLine(pasted: string, currentYear = yearInIndia()): Result[]
   return [...results, ...leftovers.map(t => identify(t, t, currentYear))]
 }
 
+/**
+ * Puts a fix into a pasted line and leaves the rest of the line alone.
+ * `number` has no spaces or dashes, but the line may, so they're allowed between its characters.
+ */
+export function applyFix(pasted: string, number: string, fix: string): string {
+  const characters = [...number.replace(/[^A-Z0-9]/g, '')].join(ANY_GAP)
+  const spacedOut = new RegExp(`(?<![A-Z0-9])${characters}(?![A-Z0-9])`, 'i')
+  // The tidied line is for full-width letters and digits, which only match once they're ordinary ones.
+  const line = [pasted, tidy(pasted)].find(text => spacedOut.test(text))
+  return line === undefined ? fix : line.replace(spacedOut, () => fix)
+}
+
 // ---------- clean ----------
 
-/** Capital letters, ordinary spaces and hyphens, and no invisible characters. */
-function clean(text: string): string {
+/** Ordinary letters, digits, spaces and hyphens, and no invisible characters. */
+function tidy(text: string): string {
   return text.normalize('NFKC')
     .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '')
     .replace(/[\u2010-\u2015\u2212]/g, '-')
-    .replace(/\s+/g, ' ').trim().toUpperCase()
+    .replace(/\s+/g, ' ').trim()
 }
+
+const clean = (text: string) => tidy(text).toUpperCase()
 
 const squash = (text: string) => text.replace(LABEL, '').replace(SEPARATORS, '')
 

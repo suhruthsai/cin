@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type FormEvent } from 'react'
-import { checkLine, checkList, type Row } from '../rules/check'
+import { applyFix, checkLine, checkList, type Row } from '../rules/check'
 import { CODES_CHECKED_ON, STATES, TYPES } from '../rules/codes'
 import { PartsOfCin } from './Pieces'
 import { Results } from './Results'
@@ -61,10 +61,7 @@ export function App() {
 
   function useFix(row: Row, number: string) {
     const lines = text.split(/\r\n|\r|\n/)
-    const line = lines[row.line - 1]!
-    // Keep the rest of the line if the number appears in it exactly. Otherwise the fix replaces the line.
-    const at = line.toUpperCase().indexOf(row.number)
-    lines[row.line - 1] = at < 0 ? number : line.slice(0, at) + number + line.slice(at + row.number.length)
+    lines[row.line - 1] = applyFix(lines[row.line - 1]!, row.number, number)
     change(lines.join('\n'), true)
   }
 

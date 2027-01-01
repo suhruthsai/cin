@@ -82,6 +82,18 @@ test('the fix is applied only when the person asks for it', async ({ page }) => 
   await expect(summary(page)).toHaveText('1 checked, 1 valid')
 })
 
+test('a fix leaves everything else on the line alone', async ({ page }) => {
+  for (const [pasted, fixed] of [
+    ['U40109PB2010SGC033813, L17110-MH-1973-PLC-O19786', 'U40109PB2010SGC033813, L17110MH1973PLC019786'],
+    ['CIN no. l17110 mh 1973 plc o19786', 'CIN no. L17110MH1973PLC019786'],
+    ['Our LLP is AAA12O4, Pune', 'Our LLP is AAA-1204, Pune'],
+  ] as const) {
+    await check(page, pasted)
+    await page.getByRole('button', { name: /Use this/ }).click()
+    await expect(box(page)).toHaveValue(fixed)
+  }
+})
+
 test('empty input gets a helpful message', async ({ page }) => {
   await page.getByRole('button', { name: 'Check', exact: true }).click()
   await expect(page.getByRole('alert')).toHaveText('Paste at least one CIN or LLPIN, or try an example.')

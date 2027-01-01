@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { checkLine, checkList, yearInIndia } from '../src/rules/check'
+import { applyFix, checkLine, checkList, yearInIndia } from '../src/rules/check'
 import { STATES, TYPES } from '../src/rules/codes'
 import { tricky } from './tricky'
 
@@ -47,6 +47,32 @@ describe('what a number means', () => {
     for (const [input] of Object.values(tricky).flat())
       for (const r of checkLine(input, YEAR))
         if (r.suggestion) expect(one(r.suggestion).status).not.toBe('invalid')
+  })
+})
+
+describe('applying a fix', () => {
+  const fixAll = (line: string) => {
+    const broken = checkLine(line, YEAR).find(r => r.suggestion)
+    if (!broken) throw new Error(`no fix offered for ${line}`)
+    return applyFix(line, broken.number, broken.suggestion!)
+  }
+  it.each([
+    ['another number', 'U40109PB2010SGC033813, L17110-MH-1973-PLC-O19786', 'U40109PB2010SGC033813, L17110MH1973PLC019786'],
+    ['a company name', 'Reliance Mumbai L17110/MH/1973/PLC/O19786 (old)', 'Reliance Mumbai L17110MH1973PLC019786 (old)'],
+    ['long dashes', 'Reliance L17110\u2013MH\u20131973\u2013PLC\u2013O19786', 'Reliance L17110MH1973PLC019786'],
+    ['full-width characters', 'Reliance \uFF2C17110MH1973PLCO19786', 'Reliance L17110MH1973PLC019786'],
+    ['an LLPIN without a hyphen', 'Our LLP is aaa12o4, Pune', 'Our LLP is AAA-1204, Pune'],
+  ])('keeps the rest of the line: %s', (_, line, fixed) => expect(fixAll(line)).toBe(fixed))
+  it('never loses a number, whatever the tricky input', () => {
+    let fixes = 0
+    for (const [input] of Object.values(tricky).flat())
+      for (const broken of checkLine(input, YEAR).filter(r => r.suggestion)) {
+        const after = checkLine(applyFix(input, broken.number, broken.suggestion!), YEAR).map(r => r.number)
+        expect(after).toContain(broken.suggestion)
+        expect(after).toHaveLength(checkLine(input, YEAR).length)
+        fixes++
+      }
+    expect(fixes).toBeGreaterThan(5)
   })
 })
 
