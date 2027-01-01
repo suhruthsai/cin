@@ -169,7 +169,7 @@ PAGE_URL=https://cin-checker-alpha-three.vercel.app npm run test:browser
 
 ## The AI chats
 
-The chat is in [ai-chats](ai-chats). The top of the file says where the export stops and what it leaves out. These are some places to start:
+The chat is in [ai-chats](ai-chats). The top of the file says what it leaves out. These are some places to start:
 
 | Where | What happened |
 |---|---|

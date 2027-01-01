@@ -15,7 +15,7 @@ const ABOUT = `Copied by a script (\`scripts/export-chat.mjs\`) from the chat fi
 - **A few short progress messages from Claude:** the app showed them but didn't save them, so they can't be copied. An example is a one-line update between two steps. Every message I typed was saved.`
 
 // Chats I chose to end early: the start of the chat's id, and the last of my messages to include.
-const LAST_MESSAGE = { '7322b5f8': 18 }
+const LAST_MESSAGE = {}
 
 mkdirSync('ai-chats', { recursive: true })
 
